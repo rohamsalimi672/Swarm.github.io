@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated liquid purple light behind glass surfaces -->
+  <div class="liquid-backdrop" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="noise-veil"></div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Floating Liquid Glass Sidebar -->
+    <aside class="sidebar glass-panel" id="sidebar" aria-label="Chats">
+      <div class="sidebar-top">
+        <button class="new-chat-btn glass-btn" id="newChatBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New chat</span>
+        </button>
+        <button class="circle-btn glass-circle" id="collapseSidebarBtn" type="button" aria-label="Hide sidebar" title="Hide sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="chat-history" id="chatHistory" aria-label="Recent chats"></nav>
+
+      <div class="sidebar-bottom">
+        <button class="credits-tile glass-subpanel" id="sidebarBuyBtn" type="button">
+          <div class="credits-tile-left">
+            <span class="credits-tile-value" id="sidebarCreditsValue">1,250</span>
+            <span class="credits-tile-label">credits left</span>
+          </div>
+          <span class="credits-tile-cta">Buy</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Minimal Floating Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="circle-btn glass-circle expand-sidebar-btn" id="expandSidebarBtn" type="button" aria-label="Show chats" title="Chats">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16M4 12h11M4 17h16" />
+            </svg>
+          </button>
+
+          <button
+            class="model-pill glass-pill"
+            id="modelPickerTrigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+          >
+            <span class="model-pill-dot" id="pickerDot"></span>
+            <span class="model-pill-name" id="pickerName">GPT-5.2</span>
+            <span class="model-pill-divider" aria-hidden="true"></span>
+            <span class="model-pill-meta" id="pickerMeta">2 credits</span>
+            <svg class="model-pill-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+
+        <button class="credits-pill glass-pill" id="topCreditsBtn" type="button" title="Buy credits">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.5L14.5 9.5L21.5 12L14.5 14.5L12 21.5L9.5 14.5L2.5 12L9.5 9.5L12 2.5Z" />
+          </svg>
+          <span id="topCreditsValue">1,250</span>
+          <span class="credits-plus" aria-hidden="true">+</span>
+        </button>
+      </header>
+
+      <!-- Chat / Welcome Viewport -->
+      <section class="chat-viewport" id="chatViewport" aria-live="polite">
+        <div class="welcome-state" id="welcomeState">
+          <h1 class="welcome-title" id="welcomeTitle">Ask anything.</h1>
+          <p class="welcome-subtitle" id="welcomeSubtitle">
+            Pick ChatGPT, Gemini, Claude, or Chinese AIs — or make pictures and videos with one simple credit balance.
+          </p>
+
+          <div class="starter-row" id="starterRow"></div>
+        </div>
+
+        <div class="messages-container hidden" id="messagesContainer"></div>
+      </section>
+
+      <!-- Floating Liquid Glass Composer -->
+      <footer class="composer-dock">
+        <div class="composer-inner">
+          <div class="composer-controls">
+            <div class="segmented glass-pill" id="modeSegmented" role="tablist" aria-label="Choose what to make">
+              <div class="segmented-thumb" id="modeThumb" aria-hidden="true"></div>
+              <button class="seg-btn active" type="button" data-mode="chat" role="tab" aria-selected="true">Chat</button>
+              <button class="seg-btn" type="button" data-mode="image" role="tab" aria-selected="false">Picture</button>
+              <button class="seg-btn" type="button" data-mode="video" role="tab" aria-selected="false">Video</button>
+            </div>
+
+            <div class="media-options hidden" id="mediaOptions"></div>
+          </div>
+
+          <div class="composer-shell glass-composer" id="composerBox">
+            <div class="attachments-row hidden" id="attachmentsRow"></div>
+            <div class="composer-row">
+              <button class="attach-btn" id="attachBtn" type="button" title="Attach a picture" aria-label="Attach a picture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+              <input type="file" id="fileInput" accept="image/*" hidden multiple />
+              <textarea
+                id="promptInput"
+                class="prompt-input"
+                rows="1"
+                placeholder="Ask anything..."
+              ></textarea>
+              <span class="composer-cost" id="composerCostTag" title="Credits used for this message">2 cr</span>
+              <button class="send-btn" id="sendBtn" type="button" aria-label="Send">
+                <svg class="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+                <svg class="icon-stop hidden" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="7.5" y="7.5" width="9" height="9" rx="2.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="composer-note">Test preview · Automatic replies · Simulated credits</p>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Universal Model Picker (Liquid Glass Sheet) -->
+  <div class="modal-overlay hidden" id="modelPickerOverlay" role="dialog" aria-modal="true" aria-label="Choose an AI">
+    <div class="glass-modal picker-modal" id="modelPickerPanel">
+      <div class="picker-head">
+        <div class="picker-head-row">
+          <h2 class="modal-title-sm">Choose an AI</h2>
+          <button class="circle-btn glass-circle small" id="closeModelPickerBtn" type="button" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="picker-search glass-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            type="text"
+            id="modelSearchInput"
+            placeholder="Search ChatGPT, Gemini, Claude, DeepSeek, Qwen, Kling..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-bar glass-pill" id="pickerFilterTabs" role="tablist">
+          <div class="filter-thumb" id="filterThumb" aria-hidden="true"></div>
+          <button class="filter-btn active" data-filter="all" type="button">All</button>
+          <button class="filter-btn" data-filter="chat" type="button">Chat</button>
+          <button class="filter-btn" data-filter="chinese" type="button">Chinese AI</button>
+          <button class="filter-btn" data-filter="image" type="button">Pictures</button>
+          <button class="filter-btn" data-filter="video" type="button">Videos</button>
+          <button class="filter-btn" data-filter="favorites" type="button">Saved</button>
+        </div>
+      </div>
+
+      <div class="picker-list" id="pickerModelList"></div>
+
+      <div class="picker-foot">
+        <span id="pickerResultCount">47 models</span>
+        <span>Pick any model — even mid-chat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credits Modal (Liquid Glass Sheet) -->
+  <div class="modal-overlay hidden" id="creditsModalOverlay" role="dialog" aria-modal="true" aria-label="Credits">
+    <div class="glass-modal credits-modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Credits</h2>
+          <p class="modal-sub">One balance works for every chat, picture, and video.</p>
+        </div>
+        <button class="circle-btn glass-circle small" id="closeCreditsModalBtn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="balance-hero glass-subpanel">
+        <div>
+          <span class="balance-label">Your balance</span>
+          <div class="balance-number">
+            <span id="modalCreditsValue">1,250</span>
+            <span class="balance-unit">credits</span>
+          </div>
+        </div>
+        <div class="balance-guide">
+          <span><strong>~1–2 cr</strong> per chat</span>
+          <span><strong>~8 cr</strong> per picture</span>
+          <span><strong>~60 cr</strong> per video</span>
+        </div>
+      </div>
+
+      <div class="credits-tabs-row">
+        <div class="segmented glass-pill compact" id="creditsSegmented" role="tablist">
+          <div class="segmented-thumb" id="creditsThumb" aria-hidden="true"></div>
+          <button class="seg-btn active" data-credits-tab="buy" type="button">Buy credits</button>
+          <button class="seg-btn" data-credits-tab="usage" type="button">History</button>
+        </div>
+        <button class="quiet-reset-btn" id="resetDemoBtn" type="button">Reset demo</button>
+      </div>
+
+      <div id="creditsBuyPane">
+        <div class="pack-grid" id="packGrid"></div>
+        <p class="checkout-note">Test mode — tapping a pack adds credits right away with no real payment.</p>
+      </div>
+
+      <div id="creditsUsagePane" class="hidden">
+        <div class="ledger-list" id="ledgerList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Media Preview -->
+  <div class="modal-overlay hidden" id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Preview">
+    <div class="glass-modal lightbox-modal">
+      <button class="circle-btn glass-circle small lightbox-close" id="closeLightboxBtn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="lightbox-stage" id="lightboxStage"></div>
+      <div class="lightbox-meta" id="lightboxMeta"></div>
+    </div>
+  </div>
+
+  <!-- Glass Toast Notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="models.js"></script>
+  <script src="media-gen.js"></script>
+  <script src="mock-ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
